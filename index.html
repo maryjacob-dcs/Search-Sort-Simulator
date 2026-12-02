@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Searching & Sorting Simulator</title>
+<style>
+:root{--bg:#f2f5f7;--sf:#ffffff;--tx:#17212b;--mu:#5d6b78;--bd:#d3dbe2;--bar:#9db4cc;--cmp:#e9a820;--swp:#d9513f;--ok:#23915a;--pv:#5b4bc4;--ac:#1f5f99;--acx:#ffffff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121920;--sf:#1a232c;--tx:#e6edf3;--mu:#98a7b5;--bd:#2d3a46;--bar:#4d6a88;--cmp:#f0b73a;--swp:#ef6a58;--ok:#3fb97c;--pv:#9d8df2;--ac:#6fb0ea;--acx:#0f1720;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121920;--sf:#1a232c;--tx:#e6edf3;--mu:#98a7b5;--bd:#2d3a46;--bar:#4d6a88;--cmp:#f0b73a;--swp:#ef6a58;--ok:#3fb97c;--pv:#9d8df2;--ac:#6fb0ea;--acx:#0f1720;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:18px 14px 28px}
+h1{font:600 26px/1.2 Georgia,"Iowan Old Style",serif;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--mu)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tg2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl{color:var(--mu);font-size:13px;margin-right:2px}
+button,input{font:inherit;color:inherit}
+button{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mu);gap:3px}
+input{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;min-height:38px}
+#arr{width:min(320px,70vw)}#tgt{width:84px}
+.stage{display:flex;gap:4px;height:230px;padding-top:24px;border-bottom:1px solid var(--bd)}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.bw{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.bar{position:relative;width:78%;background:var(--bar);border-radius:5px 5px 0 0;transition:height .4s,background .3s,opacity .3s}
+.bar span{position:absolute;top:-1.45em;left:-6px;right:-6px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.bar.cmp{background:var(--cmp)}.bar.swp{background:var(--swp)}.bar.ok{background:var(--ok)}
+.bar.dim{opacity:.28}
+.ix{text-align:center;font-size:11px;color:var(--mu);padding-top:3px}
+.tg{text-align:center;font-size:11px;font-weight:600;color:var(--pv);height:16px;white-space:nowrap}
+.tmp{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px;color:var(--mu)}
+.tmp[hidden]{display:none}
+.tmp>span:first-child{margin-right:6px}
+.msg{min-height:3.1em;margin:12px 0 8px;font-size:15px}
+.why{margin:0 0 8px;padding:10px 12px;border-left:4px solid var(--cmp);background:var(--bg);border-radius:0 8px 8px 0;min-height:4.6em}
+.why .wl{font-size:12px;color:var(--mu);margin-bottom:2px}
+.why #wt{font-size:16px}
+.why.none #wt{color:var(--mu);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:12px;font-size:14px;color:var(--mu)}
+.stats b{color:var(--tx);font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl label{flex-direction:row;align-items:center;gap:8px}
+input[type=range]{min-height:0;padding:0;width:110px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 2px 6px;font-size:13px;color:var(--mu)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#cx{margin:6px 2px 0;color:var(--mu);font-size:14px}
+.about{margin-top:14px}.about h2{font:600 19px/1.3 Georgia,"Iowan Old Style",serif;margin:0 0 6px}.about h3{font-size:14px;margin:16px 0 6px;color:var(--mu);font-weight:600}.about p{margin:0;max-width:70ch}.about ol{margin:0;padding-left:22px;max-width:70ch}.about li{margin-bottom:3px}.about pre{margin:0;padding:12px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.about .nt{margin-top:10px;font-size:14px;color:var(--mu)}
+.tn{margin:0 0 10px;color:var(--mu);font-size:14px}.tw{max-height:380px;overflow:auto;border:1px solid var(--bd);border-radius:8px}.tw table{border-collapse:collapse;width:100%;font-size:13px}.tw th,.tw td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}.tw th{position:sticky;top:0;background:var(--sf);color:var(--mu);font-weight:600;z-index:1}.tw tbody tr{cursor:pointer}.tw tr.cur td{background:color-mix(in srgb,var(--ac) 16%,var(--sf))}.s .sw{display:none}.chip{display:inline-block;min-width:1.9em;text-align:center;padding:1px 4px;margin:1px 3px 1px 0;border:1px solid var(--bd);border-radius:5px;font-variant-numeric:tabular-nums}.chip sup{font-size:9px;font-weight:700;margin-left:1px}.chip.cmp{background:var(--cmp);border-color:var(--cmp);color:#1b1500}.chip.swp{background:var(--swp);border-color:var(--swp);color:var(--acx)}.chip.ok{background:var(--ok);border-color:var(--ok);color:var(--acx)}.chip.dim{opacity:.35}
+.tc{margin-top:3px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){.bar{transition:none}}
+@media (max-width:520px){.stage{height:190px}.bar span{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Searching &amp; Sorting Simulator</h1>
+<p class="sub">Pick an algorithm, enter your own numbers, then press Play or step through one comparison at a time. Each algorithm follows the Unit 2 C programs.</p>
+<div class="tabs"><div class="tg2"><span class="gl">Searching</span><button data-a="linear">Linear search</button><button data-a="binary">Binary search</button></div>
+<div class="tg2"><span class="gl">Sorting</span><button data-a="bubble">Bubble sort</button><button data-a="selection">Selection sort</button><button data-a="merge">Merge sort</button><button data-a="quick">Quick sort</button></div></div>
+<div class="card">
+<div class="row">
+<label>Numbers (2–16 values, 1–99)<input id="arr" value="38, 12, 77, 5, 61, 24, 90, 45"></label>
+<label id="tl">Search for<input id="tgt" type="number" min="1" max="99" value="61"></label>
+<button id="apply">Apply</button><button id="rnd">Random array</button>
+</div>
+<div class="stage" id="stage" role="img" aria-label="Array shown as bars"></div>
+<div class="tmp" id="tmp" hidden></div>
+<div aria-live="polite"><div class="msg" id="msg"></div><div class="why none" id="why"><div class="wl">Comparison in words</div><div id="wt"></div></div></div>
+<div class="stats"><span>Comparisons: <b id="sc">0</b></span><span id="ssw">Swaps / copies: <b id="ss">0</b></span><span>Step <b id="sp">0</b> of <b id="st">0</b></span></div>
+<div class="ctl"><button id="prev" aria-label="Previous step">Back</button><button id="play">Play</button><button id="next" aria-label="Next step">Next step</button><button id="reset">Restart</button>
+<label>Slower <input type="range" id="spd" min="1" max="5" value="2" aria-label="Playback speed"> Faster</label></div>
+</div>
+<div class="leg"><span><i style="background:var(--cmp)"></i>Being compared</span><span><i style="background:var(--swp)"></i>Swapped or written</span><span><i style="background:var(--ok)"></i>Found or in final place</span><span><i style="background:var(--bar);opacity:.3"></i>Outside the active range</span><span>L, M, H = low, mid, high (binary search)</span><span>loc = index of small (selection sort)</span><span>i, j = merge pointers</span><span>key, up, down = quick sort pointers</span></div>
+<p id="cx"></p>
+<div class="card about"><h2>Step-by-step trace with your data</h2><p class="tn">Each row is one step on the numbers you entered. Select a row to jump to that step in the simulation above.</p><div class="tw" id="tw"><table id="tbl"><thead><tr><th>Step</th><th>What happens</th><th>Comparison in words</th><th>Array at this step</th><th>Comparisons</th><th class="sw">Swaps / copies</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card about"><h2 id="wn"></h2><p id="wd"></p><h3>How it works</h3><ol id="hw"></ol><h3>C code</h3><pre><code id="cc"></code></pre><p class="nt" id="nt"></p></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const INFO={
+linear:["Time O(n). Works on any list; stops at the first match.","s"],
+binary:["Time O(log n). The list must be sorted, so the numbers are sorted first.","s"],
+bubble:["Time O(n²). This program always makes n(n−1)/2 comparisons; there is no early exit.","o"],
+selection:["Time O(n²). Always n(n−1)/2 comparisons; at most n−1 real swaps.","o"],
+merge:["Time O(n log n) in every case. Needs a temporary array c of the same size.","o"],
+quick:["Average O(n log n), worst case O(n²) when the pivot is poor. Uses the first element as the key and two pointers, up and down. An already sorted list is its worst case.","o"]};
+const DOC={
+linear:{n:"Linear search",d:"Checks the items one by one from the start until it finds the search element or reaches the end of the list. It works on any list, sorted or not. The function returns the index, or -1 when the element is not present.",
+s:["Start with i = 0.","If a[i] equals the search element, return i and stop.","Otherwise increase i by 1.","Repeat while i is less than n.","If the loop ends, return -1: the element is not in the list."],
+c:`int linear(int a[10], int n, int search)
+{
+  int i;
+  for (i = 0; i < n; i++)
+  {
+    if (a[i] == search)
+      return (i);
+  }
+  return (-1);
+}`,t:"main() prints loc + 1 as the position, so index 4 is printed as position 5."},
+binary:{n:"Binary search",d:"Finds an element in a sorted list by repeatedly halving the part still to be searched. It compares the item with the middle element a[mid] and discards the half that cannot contain it.",
+s:["Set low = 0 and high = n - 1.","Find mid = (low + high) / 2.","If item equals a[mid], return mid and stop.","If item is greater than a[mid], set low = mid + 1.","If item is less than a[mid], set high = mid - 1.","Repeat while low <= high. When low > high, return -1: the element is not found."],
+c:`int binary(int a[10], int low, int high, int item)
+{
+  int mid;
+  while (low <= high)
+  {
+    mid = (low + high) / 2;
+    if (item == a[mid])
+      return (mid);
+    else if (item > a[mid])
+      low = mid + 1;
+    else if (item < a[mid])
+      high = mid - 1;
+  }
+  return (-1);
+}`,t:"The list must already be sorted. The simulator sorts the numbers you enter first. main() prints loc + 1 as the position."},
+bubble:{n:"Bubble sort",d:"Sorts a list by comparing neighbouring items a[j] and a[j+1] and swapping them when a[j] >= a[j+1]. After each pass the largest remaining value has moved to the end.",
+s:["For i = 0 to n - 2, start a pass with j = 0.","Compare a[j] with a[j+1].","If a[j] >= a[j+1], swap them using temp.","Increase j and repeat until j reaches n - i - 2. The last item of the pass is now in its final place.","Repeat the pass for the next i. There are n - 1 passes in all."],
+c:`for (i = 0; i < n - 1; i++)
+{
+  for (j = 0; j < n - i - 1; j++)
+  {
+    if (a[j] >= a[j + 1])
+    {
+      temp = a[j];
+      a[j] = a[j + 1];
+      a[j + 1] = temp;
+    }
+  }
+}`,t:"The condition is >=, so neighbours that are equal are also swapped. That does not change the result but adds a swap. The program has no early exit for a list that is already sorted."},
+selection:{n:"Selection sort",d:"Sorts a list by finding the smallest value in the unsorted part and placing it at the front. small holds the smallest value found so far and loc holds its index.",
+s:["For each position i, set small = a[i] and loc = i.","Scan j from i + 1 to n - 1.","If a[j] < small, set small = a[j] and loc = j.","After the scan, set a[loc] = a[i] and a[i] = small. The smallest value is now at index i.","Repeat for the next i."],
+c:`for (i = 0; i <= n; i++)
+{
+  small = a[i];
+  loc = i;
+  for (j = i + 1; j < n; j++)
+  {
+    if (a[j] < small)
+    {
+      small = a[j];
+      loc = j;
+    }
+  }
+  a[loc] = a[i];
+  a[i] = small;
+}`,t:"The outer loop in the program runs while i <= n. The last two passes (i = n - 1 and i = n) have nothing left to scan and change nothing, but i = n reads a[n], which is outside the entered list. The simulator stops after the last useful pass, i = n - 2."},
+merge:{n:"Merge sort",d:"Sorts a list by dividing it into halves, sorting each half, and merging the two sorted halves into the temporary array c, which is then copied back. It uses divide and conquer.",
+s:["partition(a, lb, ub): if lb < ub, find mid = (lb + ub) / 2.","Call partition on the left half (lb to mid), then on the right half (mid + 1 to ub).","A part with one item is already sorted.","merge(a, lb, mid, ub): set i = lb, j = mid + 1 and k = lb.","While both halves have items, compare a[i] with a[j]. If a[i] < a[j] copy a[i] into c[k], otherwise copy a[j]. Then move k and the pointer that was used.","Copy whatever is left in either half into c.","Copy c[lb] to c[k-1] back into a[lb] to a[ub]."],
+c:`void partition(int a[20], int lb, int ub)
+{
+  int mid;
+  if (lb < ub)
+  {
+    mid = (lb + ub) / 2;
+    partition(a, lb, mid);    /* printed program has partition(a, 0, mid) */
+    partition(a, mid + 1, ub);
+    merge(a, lb, mid, ub);
+  }
+}
+void merge(int a[20], int lb, int mid, int ub)
+{
+  int c[20], i, j, k;
+  i = lb;
+  k = lb;
+  j = mid + 1;
+  while ((i <= mid) && (j <= ub))
+  {
+    if (a[i] < a[j])
+    {
+      c[k] = a[i];
+      k++;
+      i++;
+    }
+    else
+    {
+      c[k] = a[j];
+      k++;
+      j++;
+    }
+  }
+  while (i <= mid)
+  {
+    c[k] = a[i];
+    k++;
+    i++;
+  }
+  while (j <= ub)
+  {
+    c[k] = a[j];
+    k++;
+    j++;
+  }
+  for (i = lb; i < k; i++)
+    a[i] = c[i];
+}`,t:"The printed program calls partition(a, 0, mid) for the left half. The simulator uses partition(a, lb, mid), which is the intended call; with 0 the left half would start at index 0 every time and do extra work on items that are already sorted. When a[i] equals a[j], the item from the right half is taken."},
+quick:{n:"Quick sort",d:"Sorts a list by taking the first item as the key and scanning inward from both ends with two pointers, up and down. A value found by up that is not smaller than the key is swapped with a value found by down that is not larger than the key. The key then settles in its final position, and each side is sorted in the same way (divide and conquer).",
+s:["Take the first item as the key. Set up = lb and down = ub.","Move up one place right (up++), then keep moving it right while a[up] is less than the key.","Move down to the left while a[down] is greater than the key.","If up is less than down, swap a[up] and a[down] and repeat from step 2. Otherwise stop.","Swap the key with a[down]. The key is now in its final position.","Apply the same steps to the left part (lb to down-1) and the right part (down+1 to ub). A part with zero or one item needs no more work."],
+c:`void quick(int a[20], int lb, int ub)
+{
+  int key, up, down, flag = 1, temp;
+  if (lb < ub)
+  {
+    key = a[lb];
+    up = lb;
+    down = ub;
+    while (flag)
+    {
+      up++;
+      while (a[up] < key)
+        up++;
+      while (a[down] > key)
+        down--;
+      if (up < down)
+      {
+        temp = a[up];
+        a[up] = a[down];
+        a[down] = temp;
+      }
+      else
+        flag = 0;
+    }
+    temp = a[lb];
+    a[lb] = a[down];
+    a[down] = temp;
+    quick(a, lb, down - 1);
+    quick(a, down + 1, ub);
+  }
+}`,t:"The loop while (a[up] < key) has no upper limit. If every remaining value is smaller than the key, up can run past ub. The simulator stops up at ub + 1 and says so."}};
+function about(a){
+  const d=DOC[a];$("#wn").textContent=d.n+": what it does";$("#wd").textContent=d.d;
+  const ol=$("#hw");ol.textContent="";d.s.forEach(x=>{const li=document.createElement("li");li.textContent=x;ol.appendChild(li)});
+  $("#cc").textContent=d.c;$("#nt").textContent="Note: "+d.t;
+}
+let cur="linear",base=[],steps=[],idx=0,timer=null;
+
+function parse(){
+  const v=$("#arr").value.split(/[\s,]+/).filter(Boolean).map(Number);
+  if(v.length<2||v.length>16||v.some(x=>!Number.isInteger(x)||x<1||x>99))return null;
+  return v;
+}
+function build(){
+  let a=base.slice(),n=a.length,t=+$("#tgt").value,c=0,s=0,sorted=[];steps=[];
+  const S=(msg,o)=>steps.push(Object.assign({a:a.slice(),c,s,msg,sorted:sorted.slice()},o||{}));
+  const sw=(i,j)=>{const x=a[i];a[i]=a[j];a[j]=x;s++};
+  const bt=(lo,hi,m)=>{const o={};[[lo,"L"],[hi,"H"],[m,"M"]].forEach(([k,l])=>{if(k!=null)o[k]=o[k]?o[k]+"/"+l:l});return o};
+  const all=()=>{sorted=a.map((_,k)=>k)};
+  const pl=x=>x+" comparison"+(x>1?"s":"");
+  if(cur==="linear"){
+    S("Looking for "+t+". Start with i = 0 and check each item in turn.");
+    for(let i=0;i<n;i++){c++;S("Compare a["+i+"] = "+a[i]+" with "+t+".",{cmp:[i],cw:"Is "+a[i]+" equal to "+t+"? "+(a[i]===t?"Yes, they are equal, so the search ends here.":"No, "+a[i]+" is "+(a[i]<t?"less":"greater")+" than "+t+", so move on to the next item.")});
+      if(a[i]===t){S("Element found at index "+i+" after "+pl(c)+". The program prints position "+(i+1)+" (loc + 1).",{found:i});return}}
+    S("Element not found. It took "+pl(c)+" to check every item.");
+  }else if(cur==="binary"){
+    a.sort((x,y)=>x-y);let lo=0,hi=n-1;
+    S("Binary search needs a sorted list, so the numbers you entered are sorted first. Searching for item = "+t+" with low = "+lo+" and high = "+hi+".",{rg:[lo,hi],tg:bt(lo,hi)});
+    while(lo<=hi){const m=(lo+hi)>>1;c++;
+      S("low = "+lo+", high = "+hi+", mid = ("+lo+" + "+hi+") / 2 = "+m+". Compare item "+t+" with a["+m+"] = "+a[m]+".",{rg:[lo,hi],tg:bt(lo,hi,m),cmp:[m],cw:"Is the middle value "+a[m]+" equal to "+t+"? "+(a[m]===t?"Yes, so the search ends here.":a[m]<t?"No. "+a[m]+" is less than "+t+", so "+t+" can only be in the right half.":"No. "+a[m]+" is greater than "+t+", so "+t+" can only be in the left half.")});
+      if(a[m]===t){S("Element found at index "+m+" after "+pl(c)+". The program prints position "+(m+1)+" (loc + 1).",{rg:[lo,hi],tg:bt(lo,hi,m),found:m});return}
+      if(a[m]<t){S(t+" is greater than a["+m+"], so discard the left half. New low = mid + 1 = "+(m+1)+".",{rg:[lo,hi],tg:bt(lo,hi,m)});lo=m+1}
+      else{S(t+" is less than a["+m+"], so discard the right half. New high = mid - 1 = "+(m-1)+".",{rg:[lo,hi],tg:bt(lo,hi,m)});hi=m-1}}
+    S("low = "+lo+" is now greater than high = "+hi+", so the element is not found ("+pl(c)+").",{rg:[lo,hi],tg:bt(lo,hi)});
+  }else if(cur==="bubble"){
+    S("Each pass compares neighbours a[j] and a[j+1] and swaps them when a[j] >= a[j+1]. After each pass the largest remaining value is at the end. The program has no early exit, so every pass runs.");
+    for(let i=0;i<n-1;i++){
+      S("Pass "+(i+1)+" (i = "+i+"): j runs from 0 to "+(n-i-2)+".");
+      for(let j=0;j<n-1-i;j++){c++;const ge=a[j]>=a[j+1];
+        S("Compare a["+j+"] = "+a[j]+" and a["+(j+1)+"] = "+a[j+1]+".",{cmp:[j,j+1],cw:"Is "+a[j]+" greater than or equal to "+a[j+1]+"? "+(ge?"Yes"+(a[j]===a[j+1]?" (they are equal, but the program still swaps them)":"")+", so they are swapped.":"No, "+a[j]+" is smaller, so they are already in order and stay where they are.")});
+        if(ge){const x=a[j],y=a[j+1];sw(j,j+1);S("Swap a["+j+"] and a["+(j+1)+"] using temp.",{swp:[j,j+1],cw:x+" and "+y+" trade places: "+y+" now comes before "+x+"."})}}
+      sorted.push(n-1-i);
+      S("Pass "+(i+1)+" done: "+a[n-1-i]+" is in its final place.")}
+    all();S("Sorted in "+pl(c)+" and "+s+" swaps.");
+  }else if(cur==="selection"){
+    S("For each position i, small = a[i] and loc = i. Then j scans the rest of the list, and small and loc follow any smaller value found. At the end a[loc] = a[i] and a[i] = small.");
+    for(let i=0;i<n-1;i++){let small=a[i],loc=i;
+      S("Pass "+(i+1)+": small = a["+i+"] = "+small+", loc = "+loc+".",{tg:{[loc]:"loc"}});
+      for(let j=i+1;j<n;j++){c++;const lt=a[j]<small;
+        S("Compare a["+j+"] = "+a[j]+" with small = "+small+".",{cmp:[j],tg:{[loc]:"loc"},cw:"Is "+a[j]+" less than small ("+small+")? "+(lt?"Yes, so small becomes "+a[j]+" and loc becomes "+j+".":"No, so small stays "+small+" and loc stays "+loc+".")});
+        if(lt){small=a[j];loc=j;S("small = "+small+", loc = "+loc+".",{tg:{[loc]:"loc"}})}}
+      if(loc!==i){const y=a[i];sw(i,loc);S("a[loc] = a[i] and a[i] = small: swap a["+i+"] and a["+loc+"].",{swp:[i,loc],cw:"The smallest remaining value, "+small+", goes to index "+i+", and "+y+" moves to index "+loc+"."})}
+      else S("loc equals i, so a["+i+"] = "+small+" is already the smallest remaining value and stays in place.");
+      sorted.push(i)}
+    all();S("Sorted in "+pl(c)+" and "+s+" swaps.");
+  }else if(cur==="merge"){
+    S("partition(a, lb, ub) finds mid = (lb + ub) / 2 and calls itself on the left half and the right half. merge(a, lb, mid, ub) then joins two sorted halves using the temporary array c.");
+    const ms=(l,r)=>{if(l>=r)return;const m=(l+r)>>1;
+      S("partition: lb = "+l+", ub = "+r+", mid = ("+l+" + "+r+") / 2 = "+m+". Split into ["+l+".."+m+"] and ["+(m+1)+".."+r+"].",{rg:[l,r]});
+      ms(l,m);ms(m+1,r);
+      let i=l,j=m+1,k=l;const cc=[];
+      const T=(iv,jv)=>{const o={};if(iv!=null)o[iv]="i";if(jv!=null)o[jv]="j";return o};
+      const TM=()=>({l:l,r:r,v:cc.slice()});
+      S("merge(a, "+l+", "+m+", "+r+"): i = "+l+", j = "+(m+1)+", k = "+l+". The halves are joined in the temporary array c.",{rg:[l,r],tg:T(i,j),tmp:TM()});
+      while(i<=m&&j<=r){c++;const lt=a[i]<a[j],iv=i,jv=j,x=lt?a[i]:a[j];
+        cc.push(x);s++;
+        S("Compare a["+iv+"] = "+a[iv]+" with a["+jv+"] = "+a[jv]+". Write "+x+" to c["+k+"].",{cmp:[iv,jv],rg:[l,r],tg:T(iv,jv),tmp:TM(),cw:"Is "+a[iv]+" less than "+a[jv]+"? "+(lt?"Yes, so "+a[iv]+" from the left half goes into c["+k+"].":"No, so "+a[jv]+" from the right half goes into c["+k+"]"+(a[iv]===a[jv]?" (equal values are taken from the right half)":"")+".")});
+        k++;if(lt)i++;else j++}
+      while(i<=m){cc.push(a[i]);s++;S("The right half is used up, so a["+i+"] = "+a[i]+" from the left half is copied into c["+k+"].",{cmp:[i],rg:[l,r],tg:T(i,null),tmp:TM()});k++;i++}
+      while(j<=r){cc.push(a[j]);s++;S("The left half is used up, so a["+j+"] = "+a[j]+" from the right half is copied into c["+k+"].",{cmp:[j],rg:[l,r],tg:T(null,j),tmp:TM()});k++;j++}
+      const cnt=cc.length,rgIdx=[];for(let q=0;q<cnt;q++){a[l+q]=cc[q];rgIdx.push(l+q)}s+=cnt;
+      S("Copy c back: for (i = "+l+"; i < "+k+"; i++) a[i] = c[i]. Positions "+l+" to "+r+" are now sorted.",{swp:rgIdx,rg:[l,r],tmp:TM()})};
+    ms(0,n-1);all();S("Sorted in "+pl(c)+" and "+s+" writes (into c and back into a).");
+  }else{
+    S("Take the first item of each part as the key. Pointer up scans right for a value that is not smaller than the key, pointer down scans left for a value that is not larger, and the two values are swapped until the pointers cross.");
+    const qs=(l,r)=>{if(l>r)return;
+      if(l===r){sorted.push(l);S("A single item, "+a[l]+", is already in place.");return}
+      const p=a[l];let up=l,down=r,flag=1;const T=()=>{const o={};[[l,"key"],[up,"up"],[down,"down"]].forEach(([k,lab])=>{if(k>=0&&k<n)o[k]=o[k]?o[k]+"/"+lab:lab});return o};
+      S("Partition lb = "+l+" to ub = "+r+". key = a["+l+"] = "+p+". Set up = "+l+" and down = "+r+".",{rg:[l,r],tg:T()});
+      while(flag){up++;
+        if(up>r){S("up++ moves up to index "+up+", which is past ub = "+r+", so up stops here.",{rg:[l,r],tg:T()})}
+        else{let pre="up++ moves up to index "+up+". ";
+          while(up<=r){c++;const lt=a[up]<p;
+            S(pre+"Compare a["+up+"] = "+a[up]+" with the key "+p+".",{cmp:[up],rg:[l,r],tg:T(),cw:"Is "+a[up]+" less than the key "+p+"? "+(lt?"Yes, so up moves right to index "+(up+1)+".":"No, so up stops at index "+up+".")});
+            pre="";if(lt)up++;else break}
+          if(up>r)S("up has moved past ub = "+r+", so up stops here.",{rg:[l,r],tg:T()})}
+        while(true){c++;const gt=a[down]>p;
+          S("Compare a["+down+"] = "+a[down]+" with the key "+p+".",{cmp:[down],rg:[l,r],tg:T(),cw:"Is "+a[down]+" greater than the key "+p+"? "+(gt?"Yes, so down moves left to index "+(down-1)+".":"No, so down stops at index "+down+".")});
+          if(gt)down--;else break}
+        if(up<down){const x=a[up],y=a[down];
+          S("Check whether up < down: up = "+up+", down = "+down+".",{cmp:[up,down],rg:[l,r],tg:T(),cw:"Is up ("+up+") less than down ("+down+")? Yes, so a[up] = "+x+" is not smaller than the key and a[down] = "+y+" is not larger than the key. They are on the wrong sides and will be swapped."});
+          sw(up,down);S("Swap a[up] and a[down]: "+x+" and "+y+" trade places.",{swp:[up,down],rg:[l,r],tg:T()})}
+        else{S("Check whether up < down: up = "+up+", down = "+down+".",{rg:[l,r],tg:T(),cw:"Is up ("+up+") less than down ("+down+")? No, the pointers have met or crossed, so the scan stops."});flag=0}}
+      const q=down;if(q!==l)sw(l,q);sorted.push(q);
+      S("Swap the key "+p+" with a[down] at index "+q+". The key is now in its final position.",{swp:q!==l?[l,q]:[],rg:[l,r]});
+      qs(l,q-1);qs(q+1,r)};
+    qs(0,n-1);all();S("Sorted in "+pl(c)+" and "+s+" swaps.");
+  }
+}
+function draw(){
+  const st=steps[idx],mx=Math.max.apply(null,st.a);
+  $("#stage").innerHTML=st.a.map((v,i)=>{let cl="bar";
+    if(st.rg&&(i<st.rg[0]||i>st.rg[1]))cl+=" dim";
+    if(st.sorted.indexOf(i)>-1)cl+=" ok";
+    if(st.cmp&&st.cmp.indexOf(i)>-1)cl+=" cmp";
+    if(st.swp&&st.swp.indexOf(i)>-1)cl+=" swp";
+    if(st.found===i)cl+=" ok";
+    return '<div class="col"><div class="bw"><div class="'+cl+'" style="height:'+Math.max(6,v/mx*100)+'%"><span>'+v+'</span></div></div><div class="ix">'+i+'</div><div class="tg">'+((st.tg&&st.tg[i])||"")+'</div></div>'}).join("");
+  const tm=$("#tmp");
+  if(st.tmp){let h='<span>Temporary array c, positions '+st.tmp.l+' to '+st.tmp.r+':</span>';
+    for(let k=st.tmp.l;k<=st.tmp.r;k++){const v=st.tmp.v[k-st.tmp.l];h+='<span class="chip'+(v==null?' dim':'')+'">'+(v==null?'–':v)+'<sup>c['+k+']</sup></span>'}
+    tm.innerHTML=h;tm.hidden=false}else{tm.hidden=true}
+  $("#msg").textContent=st.msg;$("#wt").textContent=st.cw||"No comparison in this step.";$("#why").classList.toggle("none",!st.cw);$("#sc").textContent=st.c;$("#ss").textContent=st.s;
+  $("#sp").textContent=idx+1;$("#st").textContent=steps.length;
+  $("#prev").disabled=idx===0;$("#next").disabled=idx===steps.length-1;markTrace();
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function trace(){
+  $("#tbl").classList.toggle("s",INFO[cur][1]==="s");
+  $("#tb").innerHTML=steps.map((st,i)=>{
+    const ch=st.a.map((v,k)=>{let c="chip";
+      if(st.rg&&(k<st.rg[0]||k>st.rg[1]))c+=" dim";
+      if(st.sorted.indexOf(k)>-1||st.found===k)c+=" ok";
+      if(st.cmp&&st.cmp.indexOf(k)>-1)c+=" cmp";
+      if(st.swp&&st.swp.indexOf(k)>-1)c+=" swp";
+      const g=st.tg&&st.tg[k];
+      return '<span class="'+c+'">'+v+(g?'<sup>'+g+'</sup>':"")+'</span>'}).join("");
+    const tc=st.tmp?'<div class="tc">c: '+st.tmp.v.join(", ")+'</div>':"";
+    return '<tr data-i="'+i+'"><td>'+(i+1)+'</td><td>'+esc(st.msg)+'</td><td>'+esc(st.cw||"")+'</td><td>'+ch+tc+'</td><td>'+st.c+'</td><td class="sw">'+st.s+'</td></tr>'}).join("");
+}
+function markTrace(){
+  const rows=document.querySelectorAll("#tb tr"),box=$("#tw");
+  rows.forEach((r,i)=>r.classList.toggle("cur",i===idx));
+  const r=rows[idx];if(!r)return;
+  const top=r.offsetTop,h=r.offsetHeight;
+  if(top<box.scrollTop+34)box.scrollTop=Math.max(0,top-34);
+  else if(top+h>box.scrollTop+box.clientHeight)box.scrollTop=top+h-box.clientHeight+6;
+}
+function stop(){clearInterval(timer);timer=null;$("#play").textContent="Play"}
+function play(){
+  if(timer){stop();return}
+  if(idx===steps.length-1)idx=0;
+  $("#play").textContent="Pause";
+  const tick=()=>{if(idx<steps.length-1){idx++;draw()}if(idx>=steps.length-1)stop()};
+  timer=setInterval(tick,5000/(+$("#spd").value));draw();
+}
+function load(){
+  stop();const v=parse();
+  if(!v){$("#msg").textContent="Enter 2 to 16 whole numbers between 1 and 99, separated by commas.";return}
+  const t=+$("#tgt").value;
+  if(INFO[cur][1]==="s"&&!(t>=1&&t<=99)){$("#msg").textContent="Enter a number between 1 and 99 to search for.";return}
+  base=v;idx=0;build();trace();draw();
+}
+function setAlgo(a){
+  cur=a;document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));
+  const s=INFO[a][1]==="s";$("#tl").style.display=s?"":"none";$("#ssw").style.display=s?"none":"";
+  $("#cx").textContent=INFO[a][0];about(a);load();
+}
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>setAlgo(b.dataset.a));
+$("#apply").onclick=load;
+$("#rnd").onclick=()=>{const v=[];while(v.length<8){const x=5+Math.floor(Math.random()*91);if(v.indexOf(x)<0)v.push(x)}
+  $("#arr").value=v.join(", ");$("#tgt").value=Math.random()<.75?v[Math.floor(Math.random()*8)]:1+Math.floor(Math.random()*99);load()};
+$("#play").onclick=play;
+$("#tb").onclick=e=>{const r=e.target.closest("tr");if(r){stop();idx=+r.dataset.i;draw()}};
+$("#next").onclick=()=>{stop();if(idx<steps.length-1){idx++;draw()}};
+$("#prev").onclick=()=>{stop();if(idx>0){idx--;draw()}};
+$("#reset").onclick=()=>{stop();idx=0;draw()};
+$("#spd").oninput=()=>{if(timer){stop();play()}};
+["arr","tgt"].forEach(i=>$("#"+i).addEventListener("keydown",e=>{if(e.key==="Enter")load()}));
+setAlgo("linear");
+</script>
+</body>
+</html>
